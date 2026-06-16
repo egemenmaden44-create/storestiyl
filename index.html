@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html class="light" lang="tr">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Egeapps - Tüm Platform</title>
+    
+    <!-- Yazı Tipleri ve İkonlar -->
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-surface": "#0b1c30", "inverse-on-surface": "#eaf1ff", "tertiary-fixed": "#d8e2ff",
+                        "on-primary": "#ffffff", "tertiary-fixed-dim": "#adc6ff", "primary": "#000000",
+                        "surface-tint": "#565e74", "on-secondary-container": "#00714e", "primary-container": "#131b2e",
+                        "on-error": "#ffffff", "on-error-container": "#93000a", "on-primary-container": "#7c839b",
+                        "outline": "#76777d", "on-tertiary": "#ffffff", "on-tertiary-container": "#3980f4",
+                        "on-primary-fixed-variant": "#3f465c", "on-background": "#0b1c30", "inverse-surface": "#213145",
+                        "surface-dim": "#cbdbf5", "on-primary-fixed": "#131b2e", "tertiary-container": "#001a42",
+                        "inverse-primary": "#bec6e0", "on-surface-variant": "#45464d", "error-container": "#ffdad6",
+                        "on-tertiary-fixed-variant": "#004395", "error": "#ba1a1a", "surface": "#f8f9ff",
+                        "primary-fixed-dim": "#bec6e0", "surface-variant": "#d3e4fe", "surface-container-highest": "#d3e4fe",
+                        "tertiary": "#000000", "surface-container-low": "#eff4ff", "surface-container-lowest": "#ffffff",
+                        "secondary-fixed": "#85f8c4", "on-tertiary-fixed": "#001a42", "secondary-container": "#82f5c1",
+                        "on-secondary-fixed-variant": "#005137", "secondary-fixed-dim": "#68dba9", "outline-variant": "#c6c6cd",
+                        "surface-container": "#e5eeff", "on-secondary": "#ffffff", "primary-fixed": "#dae2fd",
+                        "on-secondary-fixed": "#002114", "secondary": "#006c4a", "background": "#f8f9ff",
+                        "surface-container-high": "#dce9ff", "surface-bright": "#f8f9ff"
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                    spacing: { "container-max": "1280px", "stack-sm": "8px", "section-gap": "64px", "margin-desktop": "48px", "stack-lg": "32px", "margin-mobile": "20px", "stack-md": "16px", "gutter": "24px" },
+                    fontFamily: {
+                        "headline-md": ["Hanken Grotesk"], "label-md": ["Inter"], "headline-lg": ["Hanken Grotesk"],
+                        "headline-lg-mobile": ["Hanken Grotesk"], "body-md": ["Hanken Grotesk"], "display-lg": ["Hanken Grotesk"],
+                        "label-sm": ["Inter"], "body-lg": ["Hanken Grotesk"]
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { min-height: max(884px, 100dvh); -webkit-tap-highlight-color: transparent; }
+        .hide-scrollbar::-webkit-scrollbar, .no-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar, .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .glass-effect { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; user-select: none; }
+        .snap-x-mandatory { scroll-snap-type: x mandatory; }
+        .snap-center { scroll-snap-align: center; }
+        .app-card-shadow { box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+        .custom-scrollbar::-webkit-scrollbar { height: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #c6c6cd; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md antialiased min-h-screen">
+
+    <!-- Dinamik Bildirim (Toast) Alanı -->
+    <div id="toast-container" class="fixed bottom-24 right-6 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Global Çekmece Menüsü (Drawer) -->
+    <div class="fixed inset-0 bg-black/40 z-[60] opacity-0 pointer-events-none transition-opacity duration-300" id="drawer-overlay"></div>
+    <aside class="fixed top-0 left-0 h-full w-80 bg-surface z-[70] -translate-x-full transition-transform duration-300 ease-in-out flex flex-col p-4 gap-stack-sm shadow-xl" id="nav-drawer">
+        <div class="flex flex-col items-start p-4 mb-4 gap-2 border-b border-outline-variant pb-6">
+            <div class="w-16 h-16 rounded-full overflow-hidden mb-2 border border-outline-variant">
+                <img alt="Ziyaretçi Profili" class="w-full h-full object-cover" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150"/>
+            </div>
+            <h3 class="font-headline-md text-headline-md text-on-background">Ziyaretçi</h3>
+            <p class="font-body-md text-body-md text-outline">Standart Üye</p>
+        </div>
+        <nav class="flex flex-col gap-1 mt-4">
+            <a class="flex items-center gap-4 px-4 py-3 bg-secondary-container text-on-secondary-container font-bold rounded-full transition-all duration-200" href="#">
+                <span class="material-symbols-outlined">inventory_2</span>
+                <span class="font-body-md text-body-md">Kütüphanem</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-all duration-200" href="#">
+                <span class="material-symbols-outlined">update</span>
+                <span class="font-body-md text-body-md">Güncellemeler</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-all duration-200" href="#">
+                <span class="material-symbols-outlined">favorite</span>
+                <span class="font-body-md text-body-md">İstek Listesi</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- ==================== GÖRÜNÜM: UYGULAMALAR (APPS) ==================== -->
+    <div id="view-apps" class="view-section pb-32 block">
+        <header class="fixed top-0 left-0 w-full z-40 bg-background flex justify-between items-center px-margin-mobile py-4 shadow-sm">
+            <div class="flex items-center gap-stack-md">
+                <button class="material-symbols-outlined text-primary active:scale-95 transition-transform btn-menu">menu</button>
+                <h1 class="font-headline-md text-headline-md font-bold text-on-background store-name-label">Boutique Play</h1>
+            </div>
+            <div class="w-8 h-8 rounded-full bg-surface-variant overflow-hidden border border-outline-variant">
+                <img alt="Kullanıcı Profili" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=80"/>
+            </div>
+        </header>
+        <main class="pt-20">
+            <!-- Kategori Seçenekleri -->
+            <div class="overflow-x-auto no-scrollbar flex items-center gap-3 px-margin-mobile mb-stack-lg">
+                <button class="whitespace-nowrap px-6 py-2 rounded-full bg-primary text-on-primary font-label-md text-label-md shadow-sm">Popüler</button>
+                <button class="whitespace-nowrap px-6 py-2 rounded-full bg-surface-container-low text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high transition-colors">Üretkenlik</button>
+                <button class="whitespace-nowrap px-6 py-2 rounded-full bg-surface-container-low text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high transition-colors">Tasarım</button>
+                <button class="whitespace-nowrap px-6 py-2 rounded-full bg-surface-container-low text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high transition-colors">Finans</button>
+                <button class="whitespace-nowrap px-6 py-2 rounded-full bg-surface-container-low text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high transition-colors">Sosyal</button>
+            </div>
+            
+            <!-- Öne Çıkanlar (Banner) -->
+            <section class="px-margin-mobile mb-section-gap">
+                <h2 class="font-headline-md text-headline-md mb-stack-md apps-title-label">Haftalık Keşif</h2>
+                <div id="apps-featured-container"></div>
+            </section>
+            
+            <!-- Uygulama Listesi -->
+            <section class="px-margin-mobile space-y-stack-lg">
+                <h2 class="font-headline-md text-headline-md mb-stack-md apps-subtitle-label">Temel Uygulamalar</h2>
+                <div id="apps-list-container" class="space-y-4"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================== GÖRÜNÜM: OYUNLAR (GAMES) ==================== -->
+    <div id="view-games" class="view-section pb-32 hidden">
+        <header class="fixed top-0 left-0 w-full z-40 bg-background flex justify-between items-center px-margin-mobile py-4 shadow-sm">
+            <div class="flex items-center gap-4">
+                <button class="active:scale-95 transition-transform text-primary btn-menu">
+                    <span class="material-symbols-outlined">menu</span>
+                </button>
+                <h1 class="font-headline-md text-headline-md font-bold text-on-background store-name-label">Boutique Play</h1>
+            </div>
+            <div class="w-8 h-8 rounded-full overflow-hidden border border-outline-variant">
+                <img alt="Kullanıcı Profili" class="w-full h-full object-cover" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=80"/>
+            </div>
+        </header>
+        <main class="pt-20">
+            <!-- Hero Oyunu -->
+            <section class="px-margin-mobile mb-stack-lg" id="games-hero-container"></section>
+            
+            <!-- Kategori Filtresi -->
+            <section class="mb-stack-lg">
+                <div class="flex gap-3 overflow-x-auto px-margin-mobile hide-scrollbar">
+                    <button class="px-6 py-2 bg-on-surface text-surface rounded-full font-label-md text-label-md whitespace-nowrap">Tüm Oyunlar</button>
+                    <button class="px-6 py-2 bg-surface-container text-on-surface-variant rounded-full font-label-md text-label-md whitespace-nowrap hover:bg-surface-container-high transition-colors">Aksiyon</button>
+                    <button class="px-6 py-2 bg-surface-container text-on-surface-variant rounded-full font-label-md text-label-md whitespace-nowrap hover:bg-surface-container-high transition-colors">Strateji</button>
+                    <button class="px-6 py-2 bg-surface-container text-on-surface-variant rounded-full font-label-md text-label-md whitespace-nowrap hover:bg-surface-container-high transition-colors">Bağımsız</button>
+                </div>
+            </section>
+
+            <!-- Trend Keşifler Grid -->
+            <section class="px-margin-mobile mb-section-gap">
+                <div class="flex justify-between items-end mb-stack-md">
+                    <h3 class="font-headline-md text-headline-md text-on-background games-title-label">Trend Keşifler</h3>
+                </div>
+                <div id="games-grid-container" class="grid grid-cols-2 gap-4"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================== GÖRÜNÜM: OYUN/UYGULAMA DETAYI ==================== -->
+    <div id="view-detail" class="view-section pb-32 hidden">
+        <header class="bg-background fixed top-0 left-0 w-full z-40 flex justify-between items-center px-margin-mobile py-4 shadow-sm">
+            <div class="flex items-center gap-4">
+                <button class="material-symbols-outlined text-primary hover:bg-surface-container transition-colors p-2 rounded-full go-back">arrow_back</button>
+                <h1 class="font-headline-md text-headline-md font-bold text-on-background">Detaylar</h1>
+            </div>
+            <div class="w-8 h-8 rounded-full bg-surface-container-high overflow-hidden border border-outline-variant">
+                <img alt="Kullanıcı Profili" class="w-full h-full object-cover" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=80"/>
+            </div>
+        </header>
+        <main class="pt-20 px-margin-mobile max-w-container-max mx-auto" id="detail-page-content"></main>
+    </div>
+
+    <!-- ==================== GÖRÜNÜM: ARCADE ==================== -->
+    <div id="view-arcade" class="view-section pb-32 hidden">
+        <header class="fixed top-0 left-0 w-full z-40 bg-background flex justify-between items-center px-margin-mobile py-4 shadow-sm">
+            <div class="flex items-center gap-stack-sm">
+                <button class="active:scale-95 transition-transform text-primary btn-menu">
+                    <span class="material-symbols-outlined">menu</span>
+                </button>
+                <h1 class="font-headline-md text-headline-md font-bold text-on-background store-name-label">Boutique Play</h1>
+            </div>
+            <div class="w-8 h-8 rounded-full bg-surface-variant overflow-hidden border border-outline-variant">
+                <img alt="Kullanıcı Profili" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=80"/>
+            </div>
+        </header>
+        <main class="pt-20 px-0">
+         
+            
+            <section class="mb-stack-lg">
+                <div class="flex justify-between items-end px-margin-mobile mb-4">
+                    <h3 class="font-headline-md text-headline-md arcade-title-label">Yeni Çıkanlar</h3>
+                    <button class="text-secondary font-label-md text-label-md">Tümünü Gör</button>
+                </div>
+                <!-- Arcade Yatay Kaydırma -->
+                <div id="arcade-scroll-container" class="flex overflow-x-auto snap-x-mandatory hide-scrollbar gap-4 px-margin-mobile pb-4"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================== GÖRÜNÜM: ARAMA (SEARCH) ==================== -->
+    <div id="view-search" class="view-section pb-32 hidden">
+        <header class="fixed top-0 left-0 w-full z-40 bg-background flex justify-between items-center px-margin-mobile py-4 shadow-sm">
+            <div class="flex items-center gap-4">
+                <button class="active:scale-95 transition-transform text-primary btn-menu">
+                    <span class="material-symbols-outlined">menu</span>
+                </button>
+                <h1 class="font-headline-md text-headline-md font-bold text-on-background">Ara</h1>
+            </div>
+            <div class="w-8 h-8 rounded-full overflow-hidden border border-outline-variant">
+                <img alt="Kullanıcı Profili" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=80"/>
+            </div>
+        </header>
+        <main class="pt-20 px-margin-mobile">
+            <!-- Arama Kutusu -->
+            <div class="relative group mt-4">
+                <div class="absolute inset-y-0 left-4 flex items-center pointer-events-none text-outline">
+                    <span class="material-symbols-outlined">search</span>
+                </div>
+                <input id="search-input" class="w-full bg-surface-container-low border-none rounded-full py-4 pl-12 pr-12 focus:ring-2 focus:ring-secondary focus:bg-surface-container-lowest transition-all duration-300 font-body-md text-on-surface shadow-sm" placeholder="Uygulama, oyun ve daha fazlasını arayın..." type="text"/>
+            </div>
+
+            <!-- GERÇEK ARAMA SONUÇLARI -->
+            <section id="search-results-section" class="mt-stack-lg hidden">
+                <h2 class="font-headline-md text-headline-md text-on-surface mb-stack-md">Arama Sonuçları</h2>
+                <div id="search-results-container" class="grid grid-cols-1 gap-3"></div>
+            </section>
+
+            <!-- GERÇEK ARAMA GEÇMİŞİ -->
+            <section id="search-history-section" class="mt-stack-lg">
+                <div class="flex justify-between items-center mb-stack-md">
+                    <h2 class="font-headline-md text-headline-md text-on-surface">Geçmiş Aramalar</h2>
+                    <button onclick="clearSearchHistory()" class="text-secondary font-label-md text-label-md hover:underline">Temizle</button>
+                </div>
+                <div id="search-history-chips" class="flex flex-wrap gap-2"></div>
+            </section>
+
+            <section class="mt-stack-lg">
+                <h2 class="font-headline-md text-headline-md text-on-surface mb-stack-md">Şu An Trend</h2>
+                <div class="grid grid-cols-1 gap-2" id="search-trending-container"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================== ORTAK ALT GEZİNME ÇUBUĞU ==================== -->
+    <nav class="fixed bottom-0 left-0 w-full z-50 bg-surface-container-lowest shadow-[0_-4px_20px_0_rgba(0,0,0,0.05)] rounded-t-xl">
+        <div class="flex justify-around items-center px-4 pb-4 pt-2 w-full">
+            <button class="nav-btn flex flex-col items-center justify-center rounded-2xl px-5 py-1.5 transition-all duration-200 bg-secondary-container text-on-secondary-container" data-target="view-apps">
+                <span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 1;">apps</span>
+                <span class="font-label-md text-label-md font-bold btn-tab-apps">Uygulamalar</span>
+            </button>
+            <button class="nav-btn flex flex-col items-center justify-center text-outline hover:bg-surface-container-high transition-colors rounded-2xl px-4 py-1.5" data-target="view-games">
+                <span class="material-symbols-outlined mb-1">sports_esports</span>
+                <span class="font-label-md text-label-md btn-tab-games">Oyunlar</span>
+            </button>
+            <button class="nav-btn flex flex-col items-center justify-center text-outline hover:bg-surface-container-high transition-colors rounded-2xl px-4 py-1.5" data-target="view-arcade">
+                <span class="material-symbols-outlined mb-1">videogame_asset</span>
+                <span class="font-label-md text-label-md btn-tab-arcade">Arcade</span>
+            </button>
+            <button class="nav-btn flex flex-col items-center justify-center text-outline hover:bg-surface-container-high transition-colors rounded-2xl px-4 py-1.5" data-target="view-search">
+                <span class="material-symbols-outlined mb-1">search</span>
+                <span class="font-label-md text-label-md btn-tab-search">Ara</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Ana JavaScript -->
+    <script>
+        // Tamamen Temiz/Boş Başlangıç Verisi (Önceki gereksiz test uygulamaları kaldırıldı)
+        const defaultStoreData = {
+            "settings": {
+                "storeName": "Boutique Play",
+                "tabAppsLabel": "Uygulamalar",
+                "tabGamesLabel": "Oyunlar",
+                "tabArcadeLabel": "Arcade",
+                "tabSearchLabel": "Ara",
+                "appsTitle": "Haftalık Keşif",
+                "appsSubtitle": "Temel Uygulamalar",
+                "gamesTitle": "Trend Keşifler",
+                "arcadeTitle": "Yeni Çıkanlar",
+                "arcadePromoTitle": "Arcade Pass",
+                "arcadePromoDesc": "Seçkin premium oyunlara sınırsız ve reklamsız erişim."
+            },
+            "items": [] // Başlangıç tamamen temiz ve boştur!
+        };
+
+        let storeData = null;
+        let previousView = 'view-apps';
+
+        // Custom Toast Sistemi
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = 'flex items-center gap-3 px-4 py-3 bg-secondary text-on-secondary rounded-2xl shadow-xl transition-all duration-300 transform translate-y-4 opacity-0 text-sm font-semibold pointer-events-auto';
+            toast.innerHTML = `<span class="material-symbols-outlined text-base">info</span><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.remove('translate-y-4', 'opacity-0'), 10);
+            setTimeout(() => {
+                toast.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        async function initData() {
+            try {
+                const response = await fetch('data.json');
+                if (response.ok) {
+                    const fetchedData = await response.json();
+                    if (fetchedData && fetchedData.settings && fetchedData.items) {
+                        storeData = fetchedData;
+                        localStorage.setItem('boutique_play_data', JSON.stringify(storeData));
+                        applySettings();
+                        renderStore();
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn("Sunucudaki data.json dosyasına doğrudan erişilemedi. Tarayıcı hafızasına geçiliyor.");
+            }
+
+            const localData = localStorage.getItem('boutique_play_data');
+            if (localData) {
+                try {
+                    storeData = JSON.parse(localData);
+                } catch(e) {
+                    storeData = defaultStoreData;
+                }
+            } else {
+                storeData = defaultStoreData;
+            }
+            applySettings();
+            renderStore();
+        }
+
+        function applySettings() {
+            const settings = storeData.settings;
+            document.querySelectorAll('.store-name-label').forEach(el => el.textContent = settings.storeName);
+            document.querySelectorAll('.btn-tab-apps').forEach(el => el.textContent = settings.tabAppsLabel);
+            document.querySelectorAll('.btn-tab-games').forEach(el => el.textContent = settings.tabGamesLabel);
+            document.querySelectorAll('.btn-tab-arcade').forEach(el => el.textContent = settings.tabArcadeLabel);
+            document.querySelectorAll('.btn-tab-search').forEach(el => el.textContent = settings.tabSearchLabel);
+            
+            document.querySelectorAll('.apps-title-label').forEach(el => el.textContent = settings.appsTitle);
+            document.querySelectorAll('.apps-subtitle-label').forEach(el => el.textContent = settings.appsSubtitle);
+            document.querySelectorAll('.games-title-label').forEach(el => el.textContent = settings.gamesTitle);
+            document.querySelectorAll('.arcade-title-label').forEach(el => el.textContent = settings.arcadeTitle);
+            document.querySelectorAll('.arcade-promo-title').forEach(el => el.textContent = settings.arcadePromoTitle);
+            document.querySelectorAll('.arcade-promo-desc').forEach(el => el.textContent = settings.arcadePromoDesc);
+        }
+
+        function renderStore() {
+            const appsFeatured = document.getElementById('apps-featured-container');
+            const appsList = document.getElementById('apps-list-container');
+            const gamesHero = document.getElementById('games-hero-container');
+            const gamesGrid = document.getElementById('games-grid-container');
+            const arcadeScroll = document.getElementById('arcade-scroll-container');
+            const trendingContainer = document.getElementById('search-trending-container');
+
+            appsFeatured.innerHTML = "";
+            appsList.innerHTML = "";
+            gamesHero.innerHTML = "";
+            gamesGrid.innerHTML = "";
+            arcadeScroll.innerHTML = "";
+            trendingContainer.innerHTML = "";
+
+            const items = storeData.items || [];
+            const apps = items.filter(item => item.type === 'app');
+            const games = items.filter(item => item.type === 'game');
+            const arcade = items.filter(item => item.type === 'arcade');
+
+            // --- 1. UYGULAMALAR GÖRÜNÜMÜ RENDER ---
+            const featuredApp = apps.find(app => app.isFeatured) || apps[0];
+            if (featuredApp) {
+                appsFeatured.innerHTML = `
+                    <div onclick="openDetails('${featuredApp.id}')" class="relative w-full aspect-[16/9] rounded-xl overflow-hidden shadow-lg group active:scale-[0.98] transition-all duration-300 cursor-pointer">
+                        <img class="w-full h-full object-cover" src="${featuredApp.banner}" alt="${featuredApp.name}" onerror="this.src='https://placehold.co/600x400/131b2e/ffffff?text=Uygulama'"/>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex flex-col justify-end p-stack-md text-white">
+                            <p class="font-label-sm text-label-sm uppercase tracking-wider opacity-80 mb-1">Öne Çıkan</p>
+                            <h3 class="font-headline-md text-headline-md leading-tight">${featuredApp.name}</h3>
+                        </div>
+                    </div>
+                `;
+            } else {
+                appsFeatured.innerHTML = `
+                    <div class="flex flex-col items-center justify-center p-8 text-center bg-surface-container-low rounded-2xl border border-dashed border-outline-variant/50">
+                        <span class="material-symbols-outlined text-3xl text-outline mb-2">auto_awesome</span>
+                        <p class="text-xs text-outline font-semibold">Buraya öne çıkarmak istediğiniz bir uygulamayı editörden ekleyebilirsiniz.</p>
+                    </div>`;
+            }
+
+            if (apps.length === 0) {
+                appsList.innerHTML = `
+                    <div class="flex flex-col items-center justify-center p-8 text-center bg-surface-container-low rounded-2xl border border-dashed border-outline-variant/50">
+                        <span class="material-symbols-outlined text-3xl text-outline mb-2">apps</span>
+                        <p class="text-xs text-outline font-semibold">Henüz hiç uygulama eklenmemiş.</p>
+                    </div>`;
+            } else {
+                apps.forEach(app => {
+                    appsList.innerHTML += `
+                        <div onclick="openDetails('${app.id}')" class="bg-surface-container-lowest p-4 rounded-xl flex items-center gap-4 app-card-shadow active:scale-[0.98] transition-transform cursor-pointer">
+                            <div class="w-16 h-16 rounded-2xl overflow-hidden bg-surface-variant flex-shrink-0">
+                                <img class="w-full h-full object-cover" src="${app.icon}" alt="${app.name}" onerror="this.src='https://placehold.co/150/131b2e/ffffff?text=Icon'"/>
+                            </div>
+                            <div class="flex-grow">
+                                <h4 class="font-headline-md text-body-lg text-on-surface font-semibold">${app.name}</h4>
+                                <p class="font-label-sm text-label-sm text-outline">${app.category}</p>
+                            </div>
+                            <button class="bg-secondary text-on-secondary px-4 py-1.5 rounded-full font-label-md text-label-md transition-colors">${app.btn1Text || 'Yükle'}</button>
+                        </div>
+                    `;
+                });
+            }
+
+            // --- 2. OYUNLAR GÖRÜNÜMÜ RENDER ---
+            const featuredGame = games.find(g => g.isFeatured) || games[0];
+            if (featuredGame) {
+                gamesHero.innerHTML = `
+                    <div onclick="openDetails('${featuredGame.id}')" class="relative w-full h-[320px] rounded-[2rem] overflow-hidden group cursor-pointer">
+                        <img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" src="${featuredGame.banner}" alt="${featuredGame.name}" onerror="this.src='https://placehold.co/600x400/131b2e/ffffff?text=Oyun'"/>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-6">
+                            <span class="inline-block px-3 py-1 bg-secondary-container text-on-secondary-container font-label-sm text-label-sm rounded-full w-fit mb-2">Öne Çıkan Oyun</span>
+                            <h2 class="font-display-lg text-display-lg text-white mb-2 leading-tight">${featuredGame.name}</h2>
+                        </div>
+                    </div>
+                `;
+            } else {
+                gamesHero.innerHTML = `
+                    <div class="flex flex-col items-center justify-center p-12 text-center bg-surface-container-low rounded-[2rem] border border-dashed border-outline-variant/50">
+                        <span class="material-symbols-outlined text-4xl text-outline mb-2">sports_esports</span>
+                        <p class="text-xs text-outline font-semibold">Henüz öne çıkan oyun eklenmemiş.</p>
+                    </div>`;
+            }
+
+            if (games.length === 0) {
+                gamesGrid.innerHTML = `
+                    <div class="col-span-2 flex flex-col items-center justify-center p-8 text-center bg-surface-container-low rounded-2xl border border-dashed border-outline-variant/50">
+                        <p class="text-xs text-outline font-semibold">Henüz hiç oyun bulunmuyor.</p>
+                    </div>`;
+            } else {
+                games.forEach(game => {
+                    gamesGrid.innerHTML += `
+                        <div onclick="openDetails('${game.id}')" class="bg-surface-container-lowest p-3 rounded-2xl shadow-sm border border-outline-variant/30 cursor-pointer hover:shadow-md transition-all">
+                            <div class="aspect-square rounded-xl overflow-hidden mb-3 bg-surface-variant">
+                                <img class="w-full h-full object-cover" src="${game.icon}" alt="${game.name}" onerror="this.src='https://placehold.co/150/131b2e/ffffff?text=Icon'"/>
+                            </div>
+                            <h4 class="font-label-md text-label-md text-on-surface truncate font-bold">${game.name}</h4>
+                            <p class="text-outline text-label-sm mb-3">${game.category}</p>
+                            <button class="w-full py-2 bg-secondary/10 text-secondary rounded-xl font-label-sm text-label-sm hover:bg-secondary/20 transition-colors">Göz At</button>
+                        </div>
+                    `;
+                });
+            }
+
+            // --- 3. ARCADE GÖRÜNÜMÜ RENDER ---
+            if (arcade.length === 0) {
+                arcadeScroll.innerHTML = `
+                    <div class="w-full flex flex-col items-center justify-center p-8 text-center bg-surface-container-low rounded-2xl border border-dashed border-outline-variant/50 mx-margin-mobile">
+                        <p class="text-xs text-outline font-semibold">Arcade kategorisinde öge bulunamadı.</p>
+                    </div>`;
+            } else {
+                arcade.forEach(arc => {
+                    arcadeScroll.innerHTML += `
+                        <div onclick="openDetails('${arc.id}')" class="flex-none w-[85vw] snap-center cursor-pointer">
+                            <div class="relative rounded-2xl aspect-[16/9] overflow-hidden shadow-lg">
+                                <img class="w-full h-full object-cover" src="${arc.banner}" alt="${arc.name}" onerror="this.src='https://placehold.co/600x400/131b2e/ffffff?text=Arcade'"/>
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-5">
+                                    <span class="bg-secondary text-on-secondary text-[10px] font-bold px-2 py-1 rounded-sm w-fit mb-2 uppercase tracking-wider">Arcade Premium</span>
+                                    <h4 class="text-white font-headline-md text-headline-md font-semibold">${arc.name}</h4>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            // Trend Arama Listesi
+            if (items.length === 0) {
+                trendingContainer.innerHTML = `<p class="text-xs text-outline text-center py-4">Henüz listelenecek bir trend öge bulunmuyor.</p>`;
+            } else {
+                items.slice(0, 3).forEach((item, index) => {
+                    trendingContainer.innerHTML += `
+                        <div onclick="openDetails('${item.id}')" class="flex items-center justify-between p-4 bg-white rounded-xl shadow-[0_4px_20px_0_rgba(0,0,0,0.03)] border border-surface-container hover:bg-surface-container-low transition-all cursor-pointer">
+                            <div class="flex items-center gap-4">
+                                <span class="text-secondary font-headline-md text-headline-md opacity-50">0${index+1}</span>
+                                <div>
+                                    <p class="font-label-md text-label-md text-on-surface font-bold">${item.name}</p>
+                                    <p class="font-label-sm text-label-sm text-outline">${item.category}</p>
+                                </div>
+                            </div>
+                            <span class="material-symbols-outlined text-secondary">trending_up</span>
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        // --- SPA GÖRÜNÜM GEÇİŞLERİ ---
+        const views = document.querySelectorAll('.view-section');
+        const navBtns = document.querySelectorAll('.nav-btn');
+
+        function switchView(targetId) {
+            views.forEach(view => {
+                if (view.id === targetId) {
+                    view.classList.remove('hidden');
+                    view.classList.add('block');
+                } else {
+                    if (!view.classList.contains('hidden') && view.id !== 'view-detail') {
+                        previousView = view.id;
+                    }
+                    view.classList.add('hidden');
+                    view.classList.remove('block');
+                }
+            });
+
+            if (targetId !== 'view-detail') {
+                navBtns.forEach(btn => {
+                    const icon = btn.querySelector('.material-symbols-outlined');
+                    const text = btn.querySelector('span:nth-child(2)');
+                    if (btn.dataset.target === targetId) {
+                        btn.className = 'nav-btn flex flex-col items-center justify-center rounded-2xl px-5 py-1.5 transition-all duration-200 bg-secondary-container text-on-secondary-container';
+                        if (icon) icon.style.fontVariationSettings = "'FILL' 1";
+                        if (text) text.classList.add('font-bold');
+                    } else {
+                        btn.className = 'nav-btn flex flex-col items-center justify-center text-outline hover:bg-surface-container-high transition-colors rounded-2xl px-4 py-1.5';
+                        if (icon) icon.style.fontVariationSettings = "'FILL' 0";
+                        if (text) text.classList.remove('font-bold');
+                    }
+                });
+            }
+            window.scrollTo(0, 0);
+        }
+
+        navBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = btn.dataset.target;
+                if (target) switchView(target);
+            });
+        });
+
+        document.querySelectorAll('.go-back').forEach(btn => {
+            btn.addEventListener('click', () => {
+                switchView(previousView);
+            });
+        });
+
+        // --- DETAY SAYFASI GÖSTERİMİ ---
+        function openDetails(itemId) {
+            const item = storeData.items.find(i => i.id === itemId);
+            if (!item) return;
+
+            const detailPage = document.getElementById('detail-page-content');
+            
+            let screenshotHTML = "";
+            if (item.screenshots && item.screenshots.length > 0) {
+                item.screenshots.forEach((scr, i) => {
+                    screenshotHTML += `
+                        <div class="shrink-0 w-72 h-[480px] snap-center">
+                            <img class="w-full h-full object-cover rounded-2xl shadow-sm border border-outline-variant" alt="Screenshot ${i+1}" src="${scr}" onerror="this.src='https://placehold.co/300x500/131b2e/ffffff?text=Ekran+Görüntüsü'"/>
+                        </div>
+                    `;
+                });
+            } else {
+                screenshotHTML = `
+                    <div class="w-full p-8 text-center text-outline bg-surface-container-low rounded-2xl border border-dashed border-outline-variant/50">
+                        Ekran görüntüsü bulunmuyor.
+                    </div>
+                `;
+            }
+
+            let buttonsHTML = "";
+            if (item.btn1Text && item.btn1Url) {
+                buttonsHTML += `
+                    <a href="${item.btn1Url}" target="_blank" class="bg-secondary text-center text-on-secondary py-3.5 px-6 rounded-xl font-label-md text-label-md shadow-md active:scale-95 transition-all hover:brightness-110">
+                        ${item.btn1Text}
+                    </a>
+                `;
+            }
+            if (item.btn2Text && item.btn2Url) {
+                buttonsHTML += `
+                    <a href="${item.btn2Url}" target="_blank" class="bg-surface text-center border border-outline-variant text-secondary py-3.5 px-6 rounded-xl font-label-md text-label-md active:scale-95 transition-all hover:bg-surface-container-low">
+                        ${item.btn2Text}
+                    </a>
+                `;
+            }
+
+            detailPage.innerHTML = `
+                <section class="flex flex-col md:flex-row gap-stack-lg items-start py-stack-lg">
+                    <div class="relative w-32 h-32 md:w-48 md:h-48 shrink-0">
+                        <img class="w-full h-full object-cover rounded-3xl shadow-lg border border-surface-container" alt="${item.name}" src="${item.icon}" onerror="this.src='https://placehold.co/150/131b2e/ffffff?text=Icon'"/>
+                    </div>
+                    <div class="flex-1 space-y-2">
+                        <h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-background font-bold">${item.name}</h2>
+                        <p class="font-body-lg text-body-lg text-secondary font-medium">${item.developer}</p>
+                        <p class="font-label-md text-label-md text-outline">${item.category} • ${item.price || 'Ücretsiz'}</p>
+                        
+                        <div class="flex items-center gap-6 py-4 overflow-x-auto custom-scrollbar">
+                            <div class="flex flex-col items-center shrink-0 border-r border-outline-variant pr-6">
+                                <div class="flex items-center gap-1 font-bold text-on-surface">
+                                    <span>${item.rating || '0.0'}</span><span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+                                </div>
+                                <span class="text-label-sm font-label-sm text-outline">${item.reviews || '0 Yorum'}</span>
+                            </div>
+                            <div class="flex flex-col items-center shrink-0 border-r border-outline-variant pr-6">
+                                <div class="bg-on-surface text-background px-1.5 rounded-sm text-[10px] font-bold mb-1">${item.ageRating || 'E'}</div>
+                                <span class="text-label-sm font-label-sm text-outline">Yaş Sınırı</span>
+                            </div>
+                            <div class="flex flex-col items-center shrink-0">
+                                <span class="font-bold text-on-surface">${item.downloads || '0'}</span>
+                                <span class="text-label-sm font-label-sm text-outline">İndirme</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <section class="flex flex-col gap-3 py-stack-md">
+                    ${buttonsHTML}
+                    <div class="flex justify-center pt-2">
+                        <button id="btn-share-detail" class="flex items-center gap-2 text-secondary hover:bg-secondary-container/20 px-4 py-2 rounded-full transition-colors active:scale-95">
+                            <span class="material-symbols-outlined">share</span>
+                            <span class="font-label-md text-label-md">Bağlantıyı Kopyala</span>
+                        </button>
+                    </div>
+                </section>
+
+                <section class="py-stack-lg border-t border-surface-container-high mt-4">
+                    <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                        ${item.description || 'Bu öğe için açıklama girilmemiş.'}
+                    </p>
+                </section>
+                
+                <section class="py-stack-lg">
+                    <h3 class="font-headline-md text-headline-md text-on-background mb-4">Ekran Görüntüleri</h3>
+                    <div class="flex overflow-x-auto gap-4 custom-scrollbar pb-4 snap-x">
+                        ${screenshotHTML}
+                    </div>
+                </section>
+            `;
+
+            document.getElementById('btn-share-detail').onclick = () => {
+                document.execCommand('copy');
+                showToast("Mağaza bağlantısı başarıyla kopyalandı!");
+            };
+
+            switchView('view-detail');
+        }
+
+        // --- ARAMA SİSTEMİ VE ARAMA GEÇMİŞİ ---
+        const searchInput = document.getElementById('search-input');
+        const resultsSection = document.getElementById('search-results-section');
+        const resultsContainer = document.getElementById('search-results-container');
+        const historySection = document.getElementById('search-history-section');
+        const historyChips = document.getElementById('search-history-chips');
+
+        function loadSearchHistory() {
+            const history = JSON.parse(localStorage.getItem('boutique_play_history') || '[]');
+            historyChips.innerHTML = "";
+            if (history.length === 0) {
+                historySection.classList.add('hidden');
+                return;
+            }
+            historySection.classList.remove('hidden');
+            history.forEach(query => {
+                historyChips.innerHTML += `
+                    <div class="flex items-center gap-2 bg-surface-container rounded-full px-4 py-2 hover:bg-surface-container-high transition-colors cursor-pointer group">
+                        <span onclick="triggerSearch('${query}')" class="font-label-md text-label-md text-on-surface-variant">${query}</span>
+                        <span onclick="deleteHistoryItem('${query}')" class="material-symbols-outlined text-[16px] text-outline group-hover:text-error transition-colors">close</span>
+                    </div>
+                `;
+            });
+        }
+
+        function saveToHistory(query) {
+            let history = JSON.parse(localStorage.getItem('boutique_play_history') || '[]');
+            if (!history.includes(query)) {
+                history.unshift(query);
+                if (history.length > 8) history.pop();
+                localStorage.setItem('boutique_play_history', JSON.stringify(history));
+                loadSearchHistory();
+            }
+        }
+
+        function triggerSearch(query) {
+            searchInput.value = query;
+            performSearch(query);
+        }
+
+        function deleteHistoryItem(query) {
+            let history = JSON.parse(localStorage.getItem('boutique_play_history') || '[]');
+            history = history.filter(q => q !== query);
+            localStorage.setItem('boutique_play_history', JSON.stringify(history));
+            loadSearchHistory();
+        }
+
+        function clearSearchHistory() {
+            localStorage.removeItem('boutique_play_history');
+            loadSearchHistory();
+        }
+
+        function performSearch(query) {
+            query = query.trim().toLowerCase();
+            if (query.length === 0) {
+                resultsSection.classList.add('hidden');
+                return;
+            }
+
+            const filtered = (storeData.items || []).filter(item => 
+                item.name.toLowerCase().includes(query) || 
+                item.developer.toLowerCase().includes(query) ||
+                item.category.toLowerCase().includes(query)
+            );
+
+            resultsContainer.innerHTML = "";
+            if (filtered.length > 0) {
+                filtered.forEach(item => {
+                    resultsContainer.innerHTML += `
+                        <div onclick="openDetails('${item.id}')" class="flex items-center justify-between p-3 bg-white rounded-xl shadow-[0_4px_20px_0_rgba(0,0,0,0.03)] border border-surface-container hover:bg-surface-container-low transition-all cursor-pointer">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-surface-variant overflow-hidden flex-shrink-0">
+                                    <img class="w-full h-full object-cover" src="${item.icon}" alt="${item.name}" onerror="this.src='https://placehold.co/150/131b2e/ffffff?text=Icon'"/>
+                                </div>
+                                <div>
+                                    <p class="font-label-md text-label-md text-on-surface font-bold">${item.name}</p>
+                                    <p class="font-label-sm text-label-sm text-outline">${item.developer} • ${item.category}</p>
+                                </div>
+                            </div>
+                            <span class="material-symbols-outlined text-secondary">arrow_forward_ios</span>
+                        </div>
+                    `;
+                });
+            } else {
+                resultsContainer.innerHTML = `<p class="text-center text-outline py-8 text-xs">Aradığınız kriterde hiçbir içerik bulunamadı.</p>`;
+            }
+            resultsSection.classList.remove('hidden');
+        }
+
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const query = searchInput.value;
+                if (query.trim().length > 0) {
+                    saveToHistory(query);
+                    performSearch(query);
+                }
+            }
+        });
+
+        searchInput.addEventListener('input', (e) => {
+            performSearch(e.target.value);
+        });
+
+        // Çekmece Menü Kontrolü
+        const drawer = document.getElementById('nav-drawer');
+        const overlay = document.getElementById('drawer-overlay');
+        const menuBtns = document.querySelectorAll('.btn-menu');
+
+        function toggleDrawer() {
+            const isOpen = drawer.style.transform === 'translateX(0px)';
+            if (isOpen) {
+                drawer.style.transform = 'translateX(-100%)';
+                overlay.style.opacity = '0';
+                overlay.style.pointerEvents = 'none';
+            } else {
+                drawer.style.transform = 'translateX(0px)';
+                overlay.style.opacity = '1';
+                overlay.style.pointerEvents = 'auto';
+            }
+        }
+
+        menuBtns.forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); toggleDrawer(); }));
+        overlay.addEventListener('click', toggleDrawer);
+
+        window.addEventListener('focus', () => { initData(); });
+
+        initData();
+        loadSearchHistory();
+    </script>
+</body>
+</html>

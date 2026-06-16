@@ -1,0 +1,40 @@
+{
+    "settings": {
+        "storeName": "Egeapps",
+        "tabAppsLabel": "Uygulamalar",
+        "tabGamesLabel": "Oyunlar",
+        "tabArcadeLabel": "Site - Proje",
+        "tabSearchLabel": "Ara",
+        "appsTitle": "Haftalık Keşif",
+        "appsSubtitle": "Temel Uygulamalar",
+        "gamesTitle": "Trend Keşifler",
+        "arcadeTitle": "Yeni Çıkanlar",
+        "arcadePromoTitle": "Arcade Pass",
+        "arcadePromoDesc": "Seçkin premium oyunlara sınırsız ve reklamsız erişim."
+    },
+    "items": [
+        {
+            "id": "play-store-html-modern-copy",
+            "type": "arcade",
+            "name": "Play Store Modern Kopyası",
+            "developer": "Egeapps",
+            "category": "Açık kaaynaklı kodlar",
+            "price": "Ücretsiz",
+            "rating": "5.4",
+            "downloads": "2",
+            "reviews": "0",
+            "isFeatured": false,
+            "ageRating": "3+",
+            "icon": "https://egesite.neocities.org/site_sayfalar%C4%B1/egeapps/ikonlar/storeproje.jpg",
+            "banner": "https://eee",
+            "description": "TEST PROJEM",
+            "btn1Text": "İndir",
+            "btn1Url": "https://egesite.neocities.org/site_sayfalar%C4%B1/egeapps/ikonlar/storeproje.jpg",
+            "btn2Text": "",
+            "btn2Url": "",
+            "screenshots": [
+                "eetetete"
+            ]
+        }
+    ]
+}

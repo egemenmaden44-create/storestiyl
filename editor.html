@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html class="light" lang="tr">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Boutique Play - Admin Editör Paneli</title>
+    
+    <!-- Yazı Tipleri ve İkonlar -->
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-surface": "#0b1c30", "inverse-on-surface": "#eaf1ff", "tertiary-fixed": "#d8e2ff",
+                        "on-primary": "#ffffff", "tertiary-fixed-dim": "#adc6ff", "primary": "#000000",
+                        "surface-tint": "#565e74", "on-secondary-container": "#00714e", "primary-container": "#131b2e",
+                        "on-error": "#ffffff", "on-error-container": "#93000a", "on-primary-container": "#7c839b",
+                        "outline": "#76777d", "on-tertiary": "#ffffff", "on-tertiary-container": "#3980f4",
+                        "on-primary-fixed-variant": "#3f465c", "on-background": "#0b1c30", "inverse-surface": "#213145",
+                        "surface-dim": "#cbdbf5", "on-primary-fixed": "#131b2e", "tertiary-container": "#001a42",
+                        "inverse-primary": "#bec6e0", "on-surface-variant": "#45464d", "error-container": "#ffdad6",
+                        "on-tertiary-fixed-variant": "#004395", "error": "#ba1a1a", "surface": "#f8f9ff",
+                        "primary-fixed-dim": "#bec6e0", "surface-variant": "#d3e4fe", "surface-container-highest": "#d3e4fe",
+                        "tertiary": "#000000", "surface-container-low": "#eff4ff", "surface-container-lowest": "#ffffff",
+                        "secondary-fixed": "#85f8c4", "on-tertiary-fixed": "#001a42", "secondary-container": "#82f5c1",
+                        "on-secondary-fixed-variant": "#005137", "secondary-fixed-dim": "#68dba9", "outline-variant": "#c6c6cd",
+                        "surface-container": "#e5eeff", "on-secondary": "#ffffff", "primary-fixed": "#dae2fd",
+                        "on-secondary-fixed": "#002114", "secondary": "#006c4a", "background": "#f8f9ff",
+                        "surface-container-high": "#dce9ff", "surface-bright": "#f8f9ff"
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { min-height: 100dvh; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md antialiased pb-24">
+
+    <!-- Dinamik Toast Container (Custom Bildirimler İçin) -->
+    <div id="toast-container" class="fixed top-6 right-6 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Custom Modal (Çirkin confirm ve alert yerine) -->
+    <div id="confirm-modal" class="fixed inset-0 bg-black/50 z-[120] flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-outline-variant/30 text-center animate-fade-in">
+            <span class="material-symbols-outlined text-5xl text-error mb-4">warning</span>
+            <h3 class="text-lg font-bold text-on-background mb-2">Emin misiniz?</h3>
+            <p class="text-sm text-outline mb-6 leading-relaxed" id="confirm-message">Bu ögeyi kalıcı olarak silmek istediğinize emin misiniz?</p>
+            <div class="grid grid-cols-2 gap-3">
+                <button id="confirm-cancel" class="py-2.5 bg-surface-container rounded-xl text-xs font-bold text-on-surface hover:bg-surface-container-high active:scale-95 transition-transform">Vazgeç</button>
+                <button id="confirm-action" class="py-2.5 bg-error text-white rounded-xl text-xs font-bold hover:brightness-110 active:scale-95 transition-transform">Evet, Sil</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top AppBar -->
+    <header class="bg-primary-container text-white sticky top-0 w-full z-40 shadow-md">
+        <div class="flex justify-between items-center px-6 py-4 max-w-7xl mx-auto w-full">
+            <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-secondary-container text-3xl">settings_applications</span>
+                <h1 class="font-headline-md text-lg md:text-xl font-bold">Boutique Play - Admin Editör</h1>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="./index.html" target="_blank" class="bg-secondary text-on-secondary px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-2 hover:brightness-110 transition-all">
+                    Mağazayı Görüntüle <span class="material-symbols-outlined text-sm">open_in_new</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 md:px-6 py-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- SOL PANEL: GLOBAL AYARLAR & JSON EXPORT/IMPORT -->
+        <div class="space-y-6 lg:col-span-1">
+            
+            <!-- Neocities Yayına Alım Rehberi -->
+            <div class="bg-primary-container text-white rounded-3xl p-6 shadow-sm border border-outline-variant">
+                <h2 class="text-sm font-bold text-secondary-container uppercase mb-2 flex items-center gap-2 tracking-wider">
+                    <span class="material-symbols-outlined text-base">cloud_upload</span> Neocities Yayına Alım Rehberi
+                </h2>
+                <ol class="list-decimal list-inside text-xs space-y-2 text-on-primary-container leading-relaxed">
+                    <li>Panellerden dilediğiniz gibi yeni uygulamalar ekleyin ve başlıkları özelleştirin.</li>
+                    <li>Değişiklikler bittiğinde en alttaki <span class="font-bold text-white">"data.json Dosyasını İndir"</span> butonuna tıklayın.</li>
+                    <li>Sitenizi Neocities'e yüklerken, indirdiğiniz bu <span class="font-bold text-white">data.json</span> dosyasını <span class="underline font-semibold">index.html dosyasının hemen yanına</span> (aynı klasöre) yükleyin.</li>
+                    <li>Ziyaretçileriniz siteye girdiğinde veriler doğrudan bu dosyadan otomatik yüklenecektir!</li>
+                </ol>
+            </div>
+            
+            <!-- Global Başlıklar & Etiket Düzenleyici -->
+            <div class="bg-white rounded-3xl p-6 shadow-sm border border-outline-variant">
+                <h2 class="text-lg font-bold text-on-background mb-4 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-secondary">stylus</span> Mağaza Başlık Ayarları
+                </h2>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-outline uppercase mb-1">Mağaza Adı</label>
+                        <input id="set-store-name" class="w-full border-outline-variant rounded-xl text-sm" type="text" oninput="updateSettings()"/>
+                    </div>
+                    <hr class="border-outline-variant" />
+                    <h3 class="text-xs font-bold text-secondary uppercase tracking-wider">Alt Sekme Adları</h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-outline mb-0.5">Uygulamalar</label>
+                            <input id="set-tab-apps" class="w-full border-outline-variant rounded-xl text-xs" type="text" oninput="updateSettings()"/>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-outline mb-0.5">Oyunlar</label>
+                            <input id="set-tab-games" class="w-full border-outline-variant rounded-xl text-xs" type="text" oninput="updateSettings()"/>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-outline mb-0.5">Arcade</label>
+                            <input id="set-tab-arcade" class="w-full border-outline-variant rounded-xl text-xs" type="text" oninput="updateSettings()"/>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-outline mb-0.5">Arama</label>
+                            <input id="set-tab-search" class="w-full border-outline-variant rounded-xl text-xs" type="text" oninput="updateSettings()"/>
+                        </div>
+                    </div>
+                    <hr class="border-outline-variant" />
+                    <h3 class="text-xs font-bold text-secondary uppercase tracking-wider">Alt Başlıklar</h3>
+                    <div>
+                        <label class="block text-[10px] text-outline mb-0.5">Uygulama Öne Çıkan Başlığı</label>
+                        <input id="set-apps-title" class="w-full border-outline-variant rounded-xl text-xs" type="text" oninput="updateSettings()"/>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-outline mb-0.5">Uygulama Liste Başlığı</label>
+                        <input id="set-apps-subtitle" class="w-full border-outline-variant rounded-xl text-xs" type="text" oninput="updateSettings()"/>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-outline mb-0.5">Oyunlar Başlığı</label>
+                        <input id="set-games-title" class="w-full border-outline-variant rounded-xl text-xs" type="text" oninput="updateSettings()"/>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-outline mb-0.5">Arcade Liste Başlığı</label>
+                        <input id="set-arcade-title" class="w-full border-outline-variant rounded-xl text-xs" type="text" oninput="updateSettings()"/>
+                    </div>
+                </div>
+            </div>
+
+            <!-- JSON Verisi Yönetimi -->
+            <div class="bg-white rounded-3xl p-6 shadow-sm border border-outline-variant">
+                <h2 class="text-lg font-bold text-on-background mb-4 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-secondary">database</span> Dosya Çıktısı (data.json)
+                </h2>
+                
+                <div class="flex flex-col gap-2">
+                    <button onclick="downloadJSON()" class="bg-secondary text-on-secondary hover:brightness-105 active:scale-95 py-3 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-md">
+                        <span class="material-symbols-outlined text-base">download</span> data.json Dosyasını İndir
+                    </button>
+                    <button id="btn-copy-json" class="bg-surface-container border border-outline-variant text-on-surface hover:bg-surface-container-high py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all">
+                        <span class="material-symbols-outlined text-base">content_copy</span> JSON Kodunu Kopyala
+                    </button>
+                    <div class="mt-4">
+                        <label class="block text-xs font-bold text-outline mb-1 uppercase">Mevcut data.json dosyanızı yükleyin</label>
+                        <textarea id="import-json-area" placeholder="Daha önce indirdiğiniz JSON kodunu buraya yapıştırıp içe aktarabilirsiniz..." rows="4" class="w-full text-xs rounded-xl border-outline-variant font-mono p-2"></textarea>
+                        <button onclick="applyRawJSON()" class="w-full mt-2 bg-primary text-white py-2 rounded-xl text-xs font-bold active:scale-95 transition-all">Veriyi İçe Aktar ve Düzenle</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SAĞ PANEL: ÖGELER LİSTESİ & EKLE/DÜZENLE MODALI -->
+        <div class="lg:col-span-2 space-y-6">
+            
+            <div class="bg-white rounded-3xl p-6 shadow-sm border border-outline-variant">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-lg font-bold text-on-background flex items-center gap-2">
+                        <span class="material-symbols-outlined text-secondary">list_alt</span> Yayındaki Ögeler <span id="items-count-badge" class="bg-surface-container text-on-surface text-xs font-bold px-2.5 py-0.5 rounded-full">0</span>
+                    </h2>
+                    <button onclick="openFormModal(null)" class="bg-secondary text-on-secondary py-2 px-4 rounded-full text-xs font-bold flex items-center gap-1 hover:brightness-110 transition-all active:scale-95">
+                        <span class="material-symbols-outlined text-sm">add</span> Yeni Öge Ekle
+                    </button>
+                </div>
+
+                <div class="space-y-3" id="editor-items-list"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- FORM MODAL (UYGULAMA / OYUN EKLE-DÜZENLE) -->
+    <div id="form-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white w-full max-w-2xl rounded-3xl shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="bg-primary-container text-white p-5 flex justify-between items-center">
+                <h3 id="modal-title" class="font-bold text-lg">Öge Ekle/Düzenle</h3>
+                <button onclick="closeFormModal()" class="material-symbols-outlined text-white hover:text-secondary-fixed transition-colors">close</button>
+            </div>
+            
+            <form id="item-form" class="overflow-y-auto p-6 space-y-4 flex-1 text-sm" onsubmit="saveItem(event)">
+                <input type="hidden" id="item-index" />
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-outline uppercase mb-1">Benzersiz ID (Örn: candy-crush)</label>
+                        <input id="item-id" required class="w-full border-outline-variant rounded-xl text-xs" type="text" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-outline uppercase mb-1">Tip</label>
+                        <select id="item-type" class="w-full border-outline-variant rounded-xl text-xs">
+                            <option value="app">Uygulama (App)</option>
+                            <option value="game">Oyun (Game)</option>
+                            <option value="arcade">Arcade (Pass)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-outline uppercase mb-1">Adı</label>
+                        <input id="item-name" required class="w-full border-outline-variant rounded-xl text-xs" type="text" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-outline uppercase mb-1">Geliştirici</label>
+                        <input id="item-developer" required class="w-full border-outline-variant rounded-xl text-xs" type="text" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-outline uppercase mb-1">Kategori / Tür</label>
+                        <input id="item-category" required class="w-full border-outline-variant rounded-xl text-xs" type="text" placeholder="Örn: Aksiyon, Finans" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-outline uppercase mb-1">Fiyat Durumu</label>
+                        <input id="item-price" class="w-full border-outline-variant rounded-xl text-xs" type="text" placeholder="Örn: Ücretsiz, 29.99 ₺" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-xs font-bold text-outline uppercase mb-1">Puan</label>
+                        <input id="item-rating" required class="w-full border-outline-variant rounded-xl text-xs" type="text" placeholder="Örn: 4.8" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-outline uppercase mb-1">İndirme Sayısı</label>
+                        <input id="item-downloads" required class="w-full border-outline-variant rounded-xl text-xs" type="text" placeholder="Örn: 10 Mn+" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-outline uppercase mb-1">Yorum Sayısı</label>
+                        <input id="item-reviews" class="w-full border-outline-variant rounded-xl text-xs" type="text" placeholder="Örn: 240 B yorum" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-outline uppercase mb-1">Öne Çıksın mı? (Büyük Afiş)</label>
+                        <select id="item-featured" class="w-full border-outline-variant rounded-xl text-xs">
+                            <option value="false">Hayır</option>
+                            <option value="true">Evet (Slayt/Hero vitrininde göster)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-outline uppercase mb-1">Yaş Sınırı</label>
+                        <input id="item-age" class="w-full border-outline-variant rounded-xl text-xs" type="text" placeholder="Örn: 3+, PEGI 12" />
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-outline uppercase mb-1">Uygulama İkon Bağlantısı (URL)</label>
+                    <input id="item-icon" required class="w-full border-outline-variant rounded-xl text-xs" type="url" placeholder="https://..." />
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-outline uppercase mb-1">Tanıtım Afiş Bağlantısı (URL)</label>
+                    <input id="item-banner" required class="w-full border-outline-variant rounded-xl text-xs" type="url" placeholder="https://..." />
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-outline uppercase mb-1">Uygulama Açıklaması</label>
+                    <textarea id="item-description" required rows="3" class="w-full border-outline-variant rounded-xl text-xs" placeholder="Açıklama metni yazın..."></textarea>
+                </div>
+
+                <!-- ÖZELLEŞTİRİLEBİLİR PLATFORM BUTONLARI -->
+                <div class="bg-surface-container p-4 rounded-2xl border border-outline-variant/30 space-y-3">
+                    <h4 class="text-xs font-bold text-secondary uppercase">Özelleştirilebilir Platform Butonları</h4>
+                    <p class="text-[11px] text-outline">Geliştirdiğiniz projeye göre indirme/yönlendirme butonlarını dinamik olarak belirleyebilirsiniz.</p>
+                    
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-outline mb-0.5 font-bold">1. Buton Yazısı</label>
+                            <input id="item-btn1-text" class="w-full border-outline-variant rounded-xl text-xs bg-white" type="text" placeholder="Örn: Windows EXE İndir, Play Store" />
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-outline mb-0.5 font-bold">1. Buton Linki (URL)</label>
+                            <input id="item-btn1-url" class="w-full border-outline-variant rounded-xl text-xs bg-white" type="text" placeholder="https://..." />
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-outline mb-0.5 font-bold">2. Buton Yazısı</label>
+                            <input id="item-btn2-text" class="w-full border-outline-variant rounded-xl text-xs bg-white" type="text" placeholder="Örn: App Store'dan İndir, GitHub'da İncele" />
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-outline mb-0.5 font-bold">2. Buton Linki (URL)</label>
+                            <input id="item-btn2-url" class="w-full border-outline-variant rounded-xl text-xs bg-white" type="text" placeholder="https://..." />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ekran Görüntüleri Listesi -->
+                <div>
+                    <label class="block text-xs font-bold text-outline uppercase mb-1">Ekran Görüntüleri Listesi (Her satıra bir adet resim URL'i gelecek şekilde girin)</label>
+                    <textarea id="item-screenshots" rows="3" class="w-full border-outline-variant rounded-xl text-xs font-mono" placeholder="https://resim-linki-1.jpg&#10;https://resim-linki-2.png"></textarea>
+                </div>
+
+                <div class="pt-4 flex justify-end gap-2">
+                    <button type="button" onclick="closeFormModal()" class="bg-surface-container border border-outline-variant text-on-surface px-6 py-2.5 rounded-xl font-bold">Vazgeç</button>
+                    <button type="submit" class="bg-secondary text-on-secondary px-6 py-2.5 rounded-xl font-bold font-semibold">Değişiklikleri Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript Kontrolleri -->
+    <script>
+        // Custom Toast Gösterim Sistemi
+        function showToast(message, type = "success") {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = `flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl transition-all duration-300 transform -translate-y-4 opacity-0 text-sm font-semibold pointer-events-auto ${
+                type === 'success' ? 'bg-secondary text-on-secondary' : 'bg-error text-on-error'
+            }`;
+            toast.innerHTML = `
+                <span class="material-symbols-outlined text-base">${type === 'success' ? 'check_circle' : 'error'}</span>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.remove('-translate-y-4', 'opacity-0');
+            }, 10);
+            setTimeout(() => {
+                toast.classList.add('-translate-y-4', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Custom Confirm Modal Sistemi
+        let onConfirmAction = null;
+        function customConfirm(message, callback) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-message').textContent = message;
+            modal.classList.remove('hidden');
+            onConfirmAction = () => {
+                callback();
+                modal.classList.add('hidden');
+            };
+        }
+
+        document.getElementById('confirm-cancel').onclick = () => {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        };
+        document.getElementById('confirm-action').onclick = () => {
+            if (onConfirmAction) onConfirmAction();
+        };
+
+        // Tamamen Temiz/Boş Başlangıç Verisi (Test uygulamaları arındırıldı)
+        const defaultStoreData = {
+            "settings": {
+                "storeName": "Boutique Play",
+                "tabAppsLabel": "Uygulamalar",
+                "tabGamesLabel": "Oyunlar",
+                "tabArcadeLabel": "Arcade",
+                "tabSearchLabel": "Ara",
+                "appsTitle": "Haftalık Keşif",
+                "appsSubtitle": "Temel Uygulamalar",
+                "gamesTitle": "Trend Keşifler",
+                "arcadeTitle": "Yeni Çıkanlar",
+                "arcadePromoTitle": "Arcade Pass",
+                "arcadePromoDesc": "Seçkin premium oyunlara sınırsız ve reklamsız erişim."
+            },
+            "items": [] // Başlangıç listesi tamamen boştur!
+        };
+
+        let storeData = null;
+
+        // Veri Yükleme
+        function loadData() {
+            const localData = localStorage.getItem('boutique_play_data');
+            if (localData) {
+                try {
+                    storeData = JSON.parse(localData);
+                } catch(e) {
+                    storeData = defaultStoreData;
+                }
+            } else {
+                storeData = defaultStoreData;
+                localStorage.setItem('boutique_play_data', JSON.stringify(storeData));
+            }
+            populateSettingsInputs();
+            renderItemsList();
+        }
+
+        // Settings Girdilerini Doldur
+        function populateSettingsInputs() {
+            const settings = storeData.settings;
+            document.getElementById('set-store-name').value = settings.storeName;
+            document.getElementById('set-tab-apps').value = settings.tabAppsLabel;
+            document.getElementById('set-tab-games').value = settings.tabGamesLabel;
+            document.getElementById('set-tab-arcade').value = settings.tabArcadeLabel;
+            document.getElementById('set-tab-search').value = settings.tabSearchLabel;
+            document.getElementById('set-apps-title').value = settings.appsTitle;
+            document.getElementById('set-apps-subtitle').value = settings.appsSubtitle;
+            document.getElementById('set-games-title').value = settings.gamesTitle;
+            document.getElementById('set-arcade-title').value = settings.arcadeTitle;
+        }
+
+        // Değişiklikleri Kaydet & Mağazayı Senkronize Et
+        function saveToStorage() {
+            localStorage.setItem('boutique_play_data', JSON.stringify(storeData));
+        }
+
+        // Başlık Ayarlarını Güncelle
+        function updateSettings() {
+            storeData.settings.storeName = document.getElementById('set-store-name').value;
+            storeData.settings.tabAppsLabel = document.getElementById('set-tab-apps').value;
+            storeData.settings.tabGamesLabel = document.getElementById('set-tab-games').value;
+            storeData.settings.tabArcadeLabel = document.getElementById('set-tab-arcade').value;
+            storeData.settings.tabSearchLabel = document.getElementById('set-tab-search').value;
+            storeData.settings.appsTitle = document.getElementById('set-apps-title').value;
+            storeData.settings.appsSubtitle = document.getElementById('set-apps-subtitle').value;
+            storeData.settings.gamesTitle = document.getElementById('set-games-title').value;
+            storeData.settings.arcadeTitle = document.getElementById('set-arcade-title').value;
+            saveToStorage();
+        }
+
+        // Öğelerin Listesini Göster
+        function renderItemsList() {
+            const container = document.getElementById('editor-items-list');
+            container.innerHTML = "";
+            const items = storeData.items || [];
+            document.getElementById('items-count-badge').textContent = items.length;
+            
+            if (items.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 px-4 bg-surface-container-low rounded-2xl border border-dashed border-outline-variant/60">
+                        <span class="material-symbols-outlined text-5xl text-outline mb-3">folder_open</span>
+                        <h4 class="text-sm font-bold text-on-surface mb-1">Mağazanız Tamamen Boş</h4>
+                        <p class="text-xs text-outline leading-relaxed max-w-sm mx-auto">Sağ üstteki "Yeni Öge Ekle" butonunu kullanarak kendi siberpunk veya boutique içeriklerinizi oluşturmaya başlayabilirsiniz.</p>
+                    </div>`;
+                return;
+            }
+
+            items.forEach((item, index) => {
+                container.innerHTML += `
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center p-4 bg-surface-container-low rounded-2xl border border-outline-variant/30 gap-4">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl overflow-hidden bg-surface-variant flex-shrink-0">
+                                <img class="w-full h-full object-cover" src="${item.icon}" alt="${item.name}" onerror="this.src='https://placehold.co/150/131b2e/ffffff?text=Icon'"/>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-on-surface text-sm flex flex-wrap items-center gap-2">
+                                    ${item.name} 
+                                    <span class="text-[10px] uppercase font-bold py-0.5 px-2 bg-secondary-container text-on-secondary-container rounded-full">${item.type}</span>
+                                    ${item.isFeatured ? '<span class="text-[10px] uppercase font-bold py-0.5 px-2 bg-on-tertiary-container text-white rounded-full">Öne Çıkan</span>' : ''}
+                                </h3>
+                                <p class="text-xs text-outline">${item.developer} • ${item.category} • ${item.rating}★</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 w-full md:w-auto justify-end">
+                            <button onclick="openFormModal(${index})" class="p-2 text-secondary hover:bg-secondary/10 rounded-full transition-colors" title="Düzenle">
+                                <span class="material-symbols-outlined text-lg">edit</span>
+                            </button>
+                            <button onclick="deleteItem(${index})" class="p-2 text-error hover:bg-error/10 rounded-full transition-colors" title="Sil">
+                                <span class="material-symbols-outlined text-lg">delete</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Silme İşlemi
+        function deleteItem(index) {
+            customConfirm("Bu uygulamayı mağazadan silmek istediğinize emin misiniz?", () => {
+                storeData.items.splice(index, 1);
+                saveToStorage();
+                renderItemsList();
+                showToast("Öge mağazadan başarıyla kaldırıldı.", "success");
+            });
+        }
+
+        // Modal Açma (Add / Edit)
+        const modal = document.getElementById('form-modal');
+        function openFormModal(index) {
+            document.getElementById('item-form').reset();
+            if (index !== null) {
+                document.getElementById('modal-title').textContent = "Uygulama/Oyun Düzenle";
+                document.getElementById('item-index').value = index;
+                
+                const item = storeData.items[index];
+                document.getElementById('item-id').value = item.id;
+                document.getElementById('item-type').value = item.type;
+                document.getElementById('item-name').value = item.name;
+                document.getElementById('item-developer').value = item.developer;
+                document.getElementById('item-category').value = item.category;
+                document.getElementById('item-price').value = item.price || "";
+                document.getElementById('item-rating').value = item.rating;
+                document.getElementById('item-downloads').value = item.downloads;
+                document.getElementById('item-reviews').value = item.reviews || "";
+                document.getElementById('item-featured').value = item.isFeatured ? "true" : "false";
+                document.getElementById('item-age').value = item.ageRating || "";
+                document.getElementById('item-icon').value = item.icon;
+                document.getElementById('item-banner').value = item.banner;
+                document.getElementById('item-description').value = item.description;
+                document.getElementById('item-btn1-text').value = item.btn1Text || "";
+                document.getElementById('item-btn1-url').value = item.btn1Url || "";
+                document.getElementById('item-btn2-text').value = item.btn2Text || "";
+                document.getElementById('item-btn2-url').value = item.btn2Url || "";
+                document.getElementById('item-screenshots').value = item.screenshots ? item.screenshots.join('\n') : "";
+            } else {
+                document.getElementById('modal-title').textContent = "Yeni Uygulama/Oyun Ekle";
+                document.getElementById('item-index').value = "";
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function closeFormModal() {
+            modal.classList.add('hidden');
+        }
+
+        // Değişiklikleri Formdan Kaydetme
+        function saveItem(e) {
+            e.preventDefault();
+            
+            const indexVal = document.getElementById('item-index').value;
+            const screenshotsStr = document.getElementById('item-screenshots').value;
+            const screenshotsArr = screenshotsStr.split('\n').map(s => s.trim()).filter(s => s.length > 0);
+
+            const itemObject = {
+                id: document.getElementById('item-id').value,
+                type: document.getElementById('item-type').value,
+                name: document.getElementById('item-name').value,
+                developer: document.getElementById('item-developer').value,
+                category: document.getElementById('item-category').value,
+                price: document.getElementById('item-price').value || "Ücretsiz",
+                rating: document.getElementById('item-rating').value,
+                downloads: document.getElementById('item-downloads').value,
+                reviews: document.getElementById('item-reviews').value,
+                isFeatured: document.getElementById('item-featured').value === "true",
+                ageRating: document.getElementById('item-age').value || "PEGI 3",
+                icon: document.getElementById('item-icon').value,
+                banner: document.getElementById('item-banner').value,
+                description: document.getElementById('item-description').value,
+                btn1Text: document.getElementById('item-btn1-text').value,
+                btn1Url: document.getElementById('item-btn1-url').value,
+                btn2Text: document.getElementById('item-btn2-text').value,
+                btn2Url: document.getElementById('item-btn2-url').value,
+                screenshots: screenshotsArr
+            };
+
+            // Tek bir vitrin elemanı kontrolü
+            if (itemObject.isFeatured) {
+                storeData.items.forEach(it => {
+                    if (it.type === itemObject.type) it.isFeatured = false;
+                });
+            }
+
+            if (indexVal !== "") {
+                storeData.items[parseInt(indexVal)] = itemObject;
+            } else {
+                storeData.items.push(itemObject);
+            }
+
+            saveToStorage();
+            closeFormModal();
+            renderItemsList();
+            showToast("Mağaza ögesi başarıyla kaydedildi.", "success");
+        }
+
+        // JSON İndir
+        function downloadJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(storeData, null, 4));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", "data.json");
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            showToast("data.json dosyası başarıyla indirildi.", "success");
+        }
+
+        // Kopyalama
+        document.getElementById('btn-copy-json').onclick = () => {
+            // execCommand iFrame içi kısıtlar için uyumlu kopyalama
+            const tempTextArea = document.createElement("textarea");
+            tempTextArea.value = JSON.stringify(storeData, null, 4);
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextArea);
+            showToast("JSON şeması kopyalandı!", "success");
+        };
+
+        // Dışarıdan Doğrudan JSON Uygulama
+        function applyRawJSON() {
+            const area = document.getElementById('import-json-area');
+            if (area.value.trim().length === 0) return;
+            try {
+                const parsed = JSON.parse(area.value);
+                if (parsed.settings && parsed.items) {
+                    storeData = parsed;
+                    saveToStorage();
+                    populateSettingsInputs();
+                    renderItemsList();
+                    area.value = "";
+                    showToast("Harici data.json başarıyla uygulandı!", "success");
+                } else {
+                    showToast("Eksik veri alanları (settings veya items bulunamadı).", "error");
+                }
+            } catch(e) {
+                showToast("Geçersiz JSON formatı!", "error");
+            }
+        }
+
+        // İlk Çalıştırma
+        loadData();
+    </script>
+</body>
+</html>
